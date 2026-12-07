@@ -13,9 +13,13 @@ class StudyApp : Application() {
         nm.createNotificationChannel(
             NotificationChannel(RECORDING_CHANNEL, "녹음", NotificationManager.IMPORTANCE_LOW)
         )
+        nm.createNotificationChannel(
+            NotificationChannel(AMBIENT_CHANNEL, "백색 소음", NotificationManager.IMPORTANCE_LOW)
+        )
     }
 
     companion object {
         const val RECORDING_CHANNEL = "recording"
+        const val AMBIENT_CHANNEL = "ambient"
     }
 }

@@ -34,6 +34,15 @@ class Store(context: Context) {
         get() = prefs.getString("transcribeLang", "ko") ?: "ko"
         set(v) = prefs.edit().putString("transcribeLang", v).apply()
 
+    /** Selected ambient sounds (enum names). */
+    var ambientSounds: Set<String>
+        get() = prefs.getString("ambientSounds", "RAIN").orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
+        set(v) = prefs.edit().putString("ambientSounds", v.joinToString(",")).apply()
+
+    var ambientVolume: Float
+        get() = prefs.getFloat("ambientVolume", 0.5f)
+        set(v) = prefs.edit().putFloat("ambientVolume", v).apply()
+
     var theme: String
         get() = prefs.getString("theme", "system") ?: "system"
         set(v) = prefs.edit().putString("theme", v).apply()

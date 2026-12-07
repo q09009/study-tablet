@@ -1,6 +1,16 @@
 package com.q09009.studytablet.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.automirrored.filled.VolumeDown
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Slider
+import com.q09009.studytablet.ambient.Ambient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,6 +77,7 @@ fun SettingsPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
         AccountCard(vm, Modifier.fillMaxWidth())
         ThemeCard(vm, Modifier.fillMaxWidth())
+        AmbientCard(vm, Modifier.fillMaxWidth())
         UpdateCard(vm, Modifier.fillMaxWidth())
     }
 }
@@ -101,6 +112,53 @@ private fun ThemeCard(vm: AppViewModel, modifier: Modifier = Modifier) {
                         label = { Text(m.label) },
                     )
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AmbientCard(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val playing by vm.ambientPlaying.collectAsState()
+    val sounds by vm.ambientSounds.collectAsState()
+    val volume by vm.ambientVolume.collectAsState()
+    SettingsCard(modifier) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("백색 소음", style = MaterialTheme.typography.titleSmall)
+                    Text("여러 개를 골라 섞을 수 있어요. 앱을 나가거나 화면을 꺼도 계속 재생되고, 이어폰을 빼면 멈춰요.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.width(12.dp))
+                FilledTonalButton(onClick = vm::toggleAmbient, enabled = playing || sounds.isNotEmpty()) {
+                    Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (playing) "정지" else "재생")
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Ambient.entries.forEach { a ->
+                    FilterChip(
+                        selected = a in sounds,
+                        onClick = { vm.toggleAmbientSound(a) },
+                        label = { Text(a.label) },
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.AutoMirrored.Filled.VolumeDown, "소리 작게", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Slider(
+                    value = volume,
+                    onValueChange = vm::setAmbientVolume,
+                    onValueChangeFinished = vm::saveAmbientVolume,
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                )
+                Icon(Icons.AutoMirrored.Filled.VolumeUp, "소리 크게", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${(volume * 100).toInt()}%", style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.width(44.dp).padding(start = 8.dp))
             }
         }
     }

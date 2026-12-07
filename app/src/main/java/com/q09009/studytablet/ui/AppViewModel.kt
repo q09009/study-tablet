@@ -6,6 +6,9 @@ import android.provider.DocumentsContract
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.q09009.studytablet.ai.ChatMessage
+import com.q09009.studytablet.ambient.Ambient
+import com.q09009.studytablet.ambient.AmbientPlayer
+import com.q09009.studytablet.ambient.AmbientService
 import com.q09009.studytablet.ai.CodexClient
 import com.q09009.studytablet.ai.ModelOption
 import com.q09009.studytablet.ai.PdfClassifier
@@ -907,6 +910,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setTranscribeLang(value: String) {
         store.transcribeLang = value
         _transcribeLang.value = value
+    }
+
+    // ---- Ambient sound ----
+
+    val ambientPlaying: StateFlow<Boolean> = AmbientPlayer.playing
+    val ambientSounds: StateFlow<Set<Ambient>> = AmbientPlayer.sounds
+    private val _ambientVolume = MutableStateFlow(store.ambientVolume)
+    val ambientVolume: StateFlow<Float> = _ambientVolume
+
+    init {
+        if (!AmbientPlayer.playing.value) {
+            AmbientPlayer.setSounds(store.ambientSounds.mapNotNull { n -> Ambient.entries.firstOrNull { it.name == n } }.toSet())
+        }
+        AmbientPlayer.setVolume(store.ambientVolume)
+    }
+
+    fun toggleAmbientSound(a: Ambient) {
+        val s = AmbientPlayer.sounds.value.let { if (a in it) it - a else it + a }
+        AmbientPlayer.setSounds(s)
+        store.ambientSounds = s.map { it.name }.toSet()
+        if (s.isEmpty()) AmbientService.stop()
+    }
+
+    fun setAmbientVolume(v: Float) {
+        _ambientVolume.value = v
+        AmbientPlayer.setVolume(v)
+    }
+
+    fun saveAmbientVolume() { store.ambientVolume = _ambientVolume.value }
+
+    fun toggleAmbient() {
+        if (AmbientPlayer.playing.value) AmbientService.stop()
+        else if (AmbientPlayer.sounds.value.isNotEmpty()) AmbientService.start(getApplication())
     }
 
     fun setTheme(mode: ThemeMode) {
